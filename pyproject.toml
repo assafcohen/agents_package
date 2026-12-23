@@ -1,0 +1,103 @@
+[project]
+name = "agents-package"
+version = "0.1.0"
+description = "Shared wrapper for building deepagents agents, tools and skills in other apps."
+readme = "README.md"
+authors = [
+    { name = "assafcohen", email = "assafcohe@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.56",
+    "langchain-anthropic>=1.9.3",
+    "langchain-core>=1.9.6",
+    "langfuse>=5.3.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # import order
+    "N",            # naming
+    "UP",           # modern syntax for the target version
+    "B",            # bugbear
+    "A",            # shadowed builtins
+    "C4", "SIM", "RET", "PIE",  # simplifications
+    "PTH",          # pathlib over os.path
+    "PT",           # pytest style
+    "TC",           # type-only imports
+    "ARG",          # unused arguments
+    "S",            # security (bandit)
+    "T20",          # stray print()
+    "DTZ",          # timezone-aware datetimes
+    "PL",           # pylint
+    "PERF",
+    "RUF",
+]
+ignore = ["PLR2004"]  # magic values are fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is the point of tests
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+# Agent libraries ship partial types. Stay strict on our code without failing
+# on their unknowns.
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --cov=agents_package --cov-report=term-missing"
+markers = ["live: calls a real model or external API; excluded from the default run"]
+
+[tool.coverage.run]
+branch = true
+source = ["agents_package"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.deptry]
+known_first_party = ["agents_package"]
+
+[tool.deptry.per_rule_ignores]
+# Scaffold only: nothing imports these yet. Remove each entry as the module that
+# uses it lands. langchain-anthropic stays: init_chat_model loads it dynamically.
+DEP002 = [
+    "deepagents",
+    "langchain-anthropic",
+    "langchain-core",
+    "langfuse",
+    "pydantic",
+    "pydantic-settings",
+]
+
+[dependency-groups]
+dev = [
+    "deptry>=0.25.1",
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
